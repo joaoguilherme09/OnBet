@@ -151,7 +151,7 @@ function MatchModal({ match, comps, teams, onClose, onSaved }) {
         home_penalties: withPenalties ? form.home_penalties : null,
         away_penalties: withPenalties ? form.away_penalties : null,
       })
-      toast.success('Partida salva.')
+      toast.success(finished ? 'Partida salva. Os eventos dela foram fechados para palpites.' : 'Partida salva.')
       onSaved()
     } catch (e) {
       toast.error(e.message)

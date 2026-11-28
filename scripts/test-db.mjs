@@ -598,6 +598,44 @@ console.log('\nPênaltis')
 }
 
 // ======================================================================
+// Resultado da partida fecha os eventos
+// ======================================================================
+console.log('\nResultado fecha os eventos')
+{
+  const e1 = await mkEvent({ matchAt: "now() + interval '1 day'", title: 'Fecha com resultado (teste)' })
+  const e2 = await one(
+    `insert into public.prediction_events (category, competition_id, match_id, title, status, opens_at, closes_at)
+     values ('match', $1, $2, 'Segundo evento da partida (teste)', 'open', now() - interval '1 hour', now() + interval '1 day') returning id`,
+    [comp, e1.matchId])
+  const rascunho = await one(
+    `insert into public.prediction_events (category, competition_id, match_id, title, status, opens_at, closes_at)
+     values ('match', $1, $2, 'Rascunho da partida (teste)', 'draft', now() - interval '1 hour', now() + interval '1 day') returning id`,
+    [comp, e1.matchId])
+  const statusOf = async (id) => (await one(`select status from public.prediction_events where id = $1`, [id])).status
+
+  await run('authenticated', ADM, `update public.matches set status = 'finished', home_score = 2, away_score = 0 where id = $1`, [e1.matchId])
+  eq('resultado colocado: evento fica fechado', await statusOf(e1.id), 'closed')
+  eq('todos os eventos abertos da partida fecham', await statusOf(e2.id), 'closed')
+  eq('rascunho continua rascunho', await statusOf(rascunho.id), 'draft')
+
+  await expectError('evento não reabre com a partida finalizada', () =>
+    run('authenticated', ADM, `update public.prediction_events set status = 'open' where id = $1`, [e1.id]), /já foi colocado/)
+  await expectError('evento não nasce aberto em partida finalizada', () =>
+    db.query(
+      `insert into public.prediction_events (category, competition_id, match_id, title, status, opens_at, closes_at)
+       values ('match', $1, $2, 'Novo depois do resultado (teste)', 'open', now() - interval '1 hour', now() + interval '1 day')`,
+      [comp, e1.matchId]), /já foi colocado/)
+  await expectError('palpite depois do resultado é recusado', () => place(A, e1.opts[0], 10))
+
+  await settle(e1.id, e1.opts[0])
+  eq('evento fechado pelo resultado ainda pode ser apurado', await statusOf(e1.id), 'settled')
+
+  const e3 = await mkEvent({ matchAt: "now() + interval '1 day'", title: 'Partida ao vivo (teste)' })
+  await run('authenticated', ADM, `update public.matches set status = 'live' where id = $1`, [e3.matchId])
+  eq('partida sem resultado não fecha o evento', await statusOf(e3.id), 'open')
+}
+
+// ======================================================================
 // Consistência do livro-razão
 // ======================================================================
 console.log('\nConsistência')

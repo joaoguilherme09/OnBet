@@ -116,6 +116,7 @@ Funções internas (`_wallet_move`, `_audit`, `require_admin`, triggers) não po
 | Opção que já recebeu palpites não pode ser apagada, só inativada | preserva o histórico; o banco recusa (FK `restrict`) |
 | Placar não apura sozinho; a tela de Resultados **sugere** a opção pelo placar | evita apuração errada por placar digitado errado |
 | Prazo vencido não muda o status no banco; a interface mostra "Aguardando resultado" | sem cron; `place_prediction` já recusa pelo horário |
+| Resultado da partida colocado (status "finalizada") fecha sozinho os eventos abertos dela, e eles não podem ser reabertos | evita palpite depois do resultado; trigger `matches_close_events` |
 | Correção de evento já apurado não existe | regra 'sem alteração retroativa'; se for necessário, criar função de estorno auditada |
 
 ## Riscos e pontos de atenção
