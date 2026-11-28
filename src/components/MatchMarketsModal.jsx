@@ -36,7 +36,19 @@ export default function MatchMarketsModal({ match, onClose }) {
             ) : (
               <p className="font-display text-3xl font-bold text-gold-bright">VS</p>
             )}
-            {match.competition?.name && <p className="mt-1 max-w-48 truncate text-xs text-muted">{match.competition.name}</p>}
+            {match.competition?.name && (
+              <p className="mt-1 flex max-w-48 items-center justify-center gap-1.5 text-xs text-muted">
+                {match.competition.logo_url && (
+                  <img
+                    src={match.competition.logo_url}
+                    alt=""
+                    className="h-4 w-4 shrink-0 object-contain"
+                    onError={(e) => { e.currentTarget.style.display = 'none' }}
+                  />
+                )}
+                <span className="truncate">{match.competition.name}</span>
+              </p>
+            )}
           </div>
           <TeamSide team={match.away} />
         </div>
