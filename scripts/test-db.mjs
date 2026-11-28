@@ -636,6 +636,75 @@ console.log('\nResultado fecha os eventos')
 }
 
 // ======================================================================
+// Cashout
+// ======================================================================
+console.log('\nCashout')
+{
+  const J = await mkUser('j@test.com', 'joana')
+  const K = await mkUser('k@test.com', 'kleber')
+  const cashSingle = (uid, id) => run('authenticated', uid, `select * from public.cashout_prediction($1)`, [id]).then((r) => r.rows[0])
+  const cashParlay = (uid, id) => run('authenticated', uid, `select * from public.cashout_parlay($1)`, [id]).then((r) => r.rows[0])
+
+  // simples: partida ainda não começou → devolve o valor
+  const s1 = await mkEvent({ matchAt: "now() + interval '1 day'", title: 'Cashout simples (teste)' })
+  const j0 = await balanceOf(J)
+  const ps = await place(J, s1.opts[0], 80)
+  await expectError('outro usuário não faz cashout da aposta', () => cashSingle(K, ps.id), /não encontrada/)
+  const cs = await cashSingle(J, ps.id)
+  eq('cashout da simples: status cashout', cs.status, 'cashout')
+  eq('…devolve o valor apostado', await balanceOf(J), j0)
+  await expectError('cashout não pode ser feito duas vezes', () => cashSingle(J, ps.id), /já foi encerrada/)
+  await settle(s1.id, s1.opts[0])
+  eq('apuração ignora a aposta encerrada no cashout', await balanceOf(J), j0)
+
+  // simples: partida já começou → recusado
+  const s2 = await mkEvent({ matchAt: "now() + interval '1 day'", title: 'Cashout ao vivo (teste)' })
+  const ps2 = await place(J, s2.opts[0], 50)
+  await run('authenticated', ADM, `update public.matches set status = 'live' where id = $1`, [s2.matchId])
+  await expectError('partida começou: cashout da simples recusado', () => cashSingle(J, ps2.id), /já começou/)
+
+  // múltipla: nenhuma bateu ainda → devolve o valor
+  const x1 = await mkEvent({ title: 'Cashout M1 (teste)', options: [['Sim', 1.8], ['Não', 2.0]] })
+  const x2 = await mkEvent({ title: 'Cashout M2 (teste)', options: [['Sim', 2.1], ['Não', 1.7]] })
+  const x3 = await mkEvent({ title: 'Cashout M3 (teste)', options: [['Sim', 3.0], ['Não', 1.4]] })
+  const k0 = await balanceOf(K)
+  const pa = await placeParlay(K, [x1.opts[0], x2.opts[0]], 100)
+  const ca = await cashParlay(K, pa.id)
+  ca.status === 'cashout' && Number(ca.payout) === 100
+    ? ok('múltipla sem acertos ainda: cashout devolve 100') : fail('cashout múltipla 0', JSON.stringify(ca))
+  eq('…saldo de volta', await balanceOf(K), k0)
+
+  // múltipla: 1 e depois 2 acertos
+  const pb = await placeParlay(K, [x1.opts[0], x2.opts[0], x3.opts[0]], 100) // 1,80 × 2,10 × 3,00
+  const pc = await placeParlay(K, [x1.opts[0], x2.opts[1]], 100)             // 1,80 × 1,70
+  const pd = await placeParlay(K, [x1.opts[1], x3.opts[0]], 100)             // perde no 1º
+  await settle(x1.id, x1.opts[0])
+  const k1 = await balanceOf(K)
+  const cc = await cashParlay(K, pc.id)
+  eq('1 acerto: cashout = 100 × 1,80 = 180', cc.payout, 180)
+  eq('…creditado', await balanceOf(K), k1 + 180)
+  await expectError('palpite perdido: cashout recusado', () => cashParlay(K, pd.id), /encerrada|perdeu/)
+  await settle(x2.id, x2.opts[0])
+  const k2 = await balanceOf(K)
+  const cb = await cashParlay(K, pb.id)
+  eq('2 acertos: cashout = 100 × 1,80 × 2,10 = 378', cb.payout, 378)
+  eq('…creditado', await balanceOf(K), k2 + 378)
+  await settle(x3.id, x3.opts[0])
+  eq('múltipla do cashout não é paga de novo na apuração', await balanceOf(K), k2 + 378)
+  eq('…palpites continuam recebendo o resultado', (await one(
+    `select status from public.parlay_legs where parlay_id = $1 and event_id = $2`, [pb.id, x3.id])).status, 'won')
+
+  const s = (await run('authenticated', K, `select public.get_my_stats() s`)).rows[0].s
+  s.cashout === 3 ? ok('estatísticas contam os cashouts') : fail('stats cashout', JSON.stringify(s))
+
+  const bad = await db.query(`
+    select w.user_id from public.wallets w left join public.transactions t on t.wallet_id = w.id
+    where w.user_id in ($1, $2) group by w.id
+    having w.balance <> coalesce(sum(case when t.type = 'credit' then t.amount else -t.amount end), 0)`, [J, K])
+  bad.rows.length === 0 ? ok('cashout: saldo = soma do extrato') : fail('ledger cashout', JSON.stringify(bad.rows))
+}
+
+// ======================================================================
 // Consistência do livro-razão
 // ======================================================================
 console.log('\nConsistência')

@@ -3,6 +3,7 @@ const STYLES = {
   won: ['Vencedor', 'border-win/40 text-win'],
   lost: ['Perdedor', 'border-loss/40 text-loss'],
   void: ['Anulado', 'border-void/40 text-void'],
+  cashout: ['Cashout', 'border-win/40 text-win'],
   // eventos
   open: ['Aberto', 'border-win/40 text-win'],
   soon: ['Abre em breve', 'border-gold/40 text-gold-bright'],

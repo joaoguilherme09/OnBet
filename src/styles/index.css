@@ -178,6 +178,44 @@
   .num {
     @apply font-display tabular-nums;
   }
+
+  /* Botão de cashout: verde-dinheiro com brilho passando e pulso de luz */
+  .btn-cashout {
+    position: relative;
+    overflow: hidden;
+    background-image: linear-gradient(100deg, var(--color-win) 0%, #8be0a8 45%, var(--color-gold) 100%);
+    color: var(--color-on-win);
+    box-shadow: 0 0 0 0 rgb(95 191 134 / 0.6);
+    animation: cashout-pulse 1.8s ease-out infinite;
+  }
+  .btn-cashout::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: cashout-shine 2.4s ease-in-out infinite;
+  }
+  .btn-cashout:hover {
+    filter: brightness(1.08);
+  }
+  .btn-cashout:disabled {
+    animation: none;
+    filter: grayscale(0.4);
+  }
+  .btn-cashout.armed {
+    background-image: linear-gradient(100deg, var(--color-gold-deep), var(--color-gold), var(--color-gold-bright));
+    color: var(--color-on-gold);
+  }
+  @keyframes cashout-pulse {
+    0% { box-shadow: 0 0 0 0 rgb(95 191 134 / 0.55); }
+    70% { box-shadow: 0 0 0 12px rgb(95 191 134 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(95 191 134 / 0); }
+  }
+  @keyframes cashout-shine {
+    0%, 40% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Clock, MinusCircle, XCircle } from 'lucide-react'
+import { Banknote, CheckCircle2, Clock, MinusCircle, XCircle } from 'lucide-react'
+import CashoutButton from '../components/CashoutButton'
 import Coins from '../components/Coins'
 import TeamBadge from '../components/TeamBadge'
 import Button from '../components/ui/Button'
@@ -8,7 +9,15 @@ import { Tabs } from '../components/ui/Inputs'
 import { EmptyState, ErrorState, SkeletonRows } from '../components/ui/StateViews'
 import { useAsync } from '../hooks/useAsync'
 import { useAuth } from '../context/AuthContext'
-import { getMyGames, sortOptions, winningIds } from '../services/predictionService'
+import {
+  canCashoutSingle,
+  cashoutParlay,
+  cashoutPrediction,
+  getMyGames,
+  parlayCashoutValue,
+  sortOptions,
+  winningIds,
+} from '../services/predictionService'
 import { CATEGORY_LABEL, formatDateTime, formatOdds } from '../utils/format'
 
 // Resultado do palpite, do ponto de vista do participante
@@ -17,6 +26,7 @@ const RESULT = {
   won: { label: 'Acertou', icon: CheckCircle2, tone: 'border-win/40 text-win' },
   lost: { label: 'Errou', icon: XCircle, tone: 'border-loss/40 text-loss' },
   void: { label: 'Anulado', icon: MinusCircle, tone: 'border-void/40 text-void' },
+  cashout: { label: 'Cashout', icon: Banknote, tone: 'border-win/40 text-win' },
 }
 
 const FILTERS = [
@@ -25,6 +35,7 @@ const FILTERS = [
   { value: 'won', label: 'Acertei' },
   { value: 'lost', label: 'Errei' },
   { value: 'void', label: 'Anulados' },
+  { value: 'cashout', label: 'Cashout' },
 ]
 
 const byDateDesc = (a, b) => ((a.created_at ?? '') < (b.created_at ?? '') ? 1 : -1)
@@ -65,7 +76,7 @@ export default function MyPredictions() {
   const bets = useMemo(() => toBets(games.data), [games.data])
 
   const counts = useMemo(() => {
-    const c = { '': 0, pending: 0, won: 0, lost: 0, void: 0 }
+    const c = { '': 0, pending: 0, won: 0, lost: 0, void: 0, cashout: 0 }
     for (const b of bets) {
       c[''] += 1
       c[b.status] = (c[b.status] ?? 0) + 1
@@ -123,7 +134,11 @@ export default function MyPredictions() {
       ) : (
         <ul className="space-y-3">
           {list.map((b) =>
-            b.kind === 'parlay' ? <ParlayCard key={b.key} bet={b} /> : <BetCard key={b.key} event={b.event} pick={b.pick} />,
+            b.kind === 'parlay' ? (
+              <ParlayCard key={b.key} bet={b} onChanged={games.reload} />
+            ) : (
+              <BetCard key={b.key} event={b.event} pick={b.pick} onChanged={games.reload} />
+            ),
           )}
         </ul>
       )}
@@ -147,6 +162,7 @@ const CARD_TONE = {
   lost: 'border-l-4 border-l-loss',
   void: 'border-l-4 border-l-void',
   pending: 'border-l-4 border-l-gold',
+  cashout: 'border-l-4 border-l-win',
 }
 
 /** Categoria, horário, times com placar e o nome do evento. */
@@ -213,7 +229,9 @@ function BetNumbers({ stake, odds, oddsLabel = 'Odd', status, payout, potential 
         <dd className="num font-medium text-gold-bright">{formatOdds(odds)}</dd>
       </div>
       <div>
-        <dt className="text-xs text-muted">{status === 'pending' ? 'Retorno possível' : 'Retorno'}</dt>
+        <dt className="text-xs text-muted">
+          {status === 'pending' ? 'Retorno possível' : status === 'cashout' ? 'Cashout recebido' : 'Retorno'}
+        </dt>
         <dd className="font-medium">
           {status === 'pending' ? (
             <Coins value={potential} />
@@ -228,7 +246,7 @@ function BetNumbers({ stake, odds, oddsLabel = 'Odd', status, payout, potential 
   )
 }
 
-function BetCard({ event, pick }) {
+function BetCard({ event, pick, onChanged }) {
   return (
     <li className={`card space-y-3 p-4 ${CARD_TONE[pick.status] ?? CARD_TONE.pending}`}>
       <div className="flex items-start justify-between gap-3">
@@ -250,13 +268,21 @@ function BetCard({ event, pick }) {
         />
       </div>
 
+      {canCashoutSingle(event, pick) && (
+        <CashoutButton value={pick.stake} onCashout={() => cashoutPrediction(pick.id)} onDone={onChanged} />
+      )}
+
       <EventResult event={event} />
     </li>
   )
 }
 
-function ParlayCard({ bet }) {
+function ParlayCard({ bet, onChanged }) {
   const { parlay, legs, status } = bet
+  const cashout = parlayCashoutValue(
+    parlay,
+    legs.map(({ pick }) => ({ status: pick.status, odds: pick.odds })),
+  )
   return (
     <li className={`card space-y-3 p-4 ${CARD_TONE[status] ?? CARD_TONE.pending}`}>
       <div className="flex items-start justify-between gap-3">
@@ -279,6 +305,10 @@ function ParlayCard({ bet }) {
           potential={parlay?.potential_payout}
         />
       </div>
+
+      {cashout != null && (
+        <CashoutButton value={cashout} onCashout={() => cashoutParlay(parlay.id)} onDone={onChanged} />
+      )}
 
       <ul className="divide-y divide-line rounded-lg border border-line">
         {legs.map(({ event, pick }) => (
