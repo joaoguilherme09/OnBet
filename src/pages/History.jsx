@@ -18,6 +18,7 @@ const FILTERS = [
   { value: 'won', label: 'Vencedores' },
   { value: 'lost', label: 'Perdedores' },
   { value: 'void', label: 'Anulados' },
+  { value: 'cashout', label: 'Cashout' },
 ]
 const KINDS = [
   { value: 'single', label: 'Simples' },

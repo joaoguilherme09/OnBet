@@ -100,6 +100,42 @@ export async function placeParlay({ optionIds, stake, idempotencyKey = newIdempo
   )
 }
 
+/**
+ * Cashout da aposta simples: devolve o valor apostado se a partida ainda não começou
+ * (evento sem partida: enquanto aceita palpites). O banco confere de novo.
+ */
+export function canCashoutSingle(event, pick, now = Date.now()) {
+  if (!event || pick?.status !== 'pending') return false
+  if (event.status !== 'open' && event.status !== 'closed') return false
+  if (event.match) {
+    if (event.match.status !== 'scheduled') return false
+    return !event.match.scheduled_at || new Date(event.match.scheduled_at).getTime() > now
+  }
+  return event.status === 'open' && new Date(event.closes_at).getTime() > now
+}
+
+/**
+ * Valor do cashout da múltipla: apostado × odds dos palpites que já bateram.
+ * null = indisponível (algum palpite perdeu, ou não há mais palpite pendente).
+ */
+export function parlayCashoutValue(parlay, legStatuses) {
+  if (!parlay || parlay.status !== 'pending') return null
+  if (legStatuses.some((l) => l.status === 'lost') || !legStatuses.some((l) => l.status === 'pending')) return null
+  const odds = legStatuses.filter((l) => l.status === 'won').reduce((acc, l) => acc * Number(l.odds), 1)
+  const value = Math.floor(Number(parlay.stake) * (Math.round(odds * 100) / 100))
+  return Math.min(Math.max(value, Number(parlay.stake)), Number(parlay.potential_payout))
+}
+
+export async function cashoutPrediction(predictionId) {
+  const sb = requireSupabase()
+  return unwrap(await sb.rpc('cashout_prediction', { p_prediction_id: predictionId }))
+}
+
+export async function cashoutParlay(parlayId) {
+  const sb = requireSupabase()
+  return unwrap(await sb.rpc('cashout_parlay', { p_parlay_id: parlayId }))
+}
+
 const MY_PARLAY_FIELDS = `
   id, stake, total_odds, potential_payout, status, payout, created_at, settled_at,
   legs:parlay_legs ( status, odds_snapshot,
