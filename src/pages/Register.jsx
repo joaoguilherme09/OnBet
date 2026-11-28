@@ -59,7 +59,10 @@ export default function Register() {
     setSubmitting(true)
     try {
       const { needsConfirmation } = await signUp(form)
-      if (needsConfirmation) setSentTo(form.email.trim())
+      if (needsConfirmation) {
+        setSentTo(form.email.trim())
+        toast.info('Conta criada! Agora clique no link de confirmação que o Supabase enviou para o seu e-mail.')
+      }
       else toast.success('Conta criada. Bem-vindo ao ON BETS!')
     } catch (err) {
       setError(err.message)
@@ -74,11 +77,18 @@ export default function Register() {
         <div className="space-y-3 text-sm">
           <MailCheck className="h-8 w-8 text-gold" aria-hidden="true" />
           <p className="text-text">
-            Enviamos um link de confirmação para <strong className="text-gold-bright">{sentTo}</strong>.
+            Sua conta foi criada. Enviamos um link de confirmação para <strong className="text-gold-bright">{sentTo}</strong>.
           </p>
-          <p className="text-muted">
-            Abra o e-mail e clique no link para ativar sua conta. Se não encontrar, confira a caixa de spam.
-          </p>
+          <div role="alert" className="rounded-lg border border-gold/40 bg-gold/5 px-3 py-2 text-text">
+            <strong className="text-gold-bright">Importante:</strong> você só consegue entrar depois de clicar no link de
+            confirmação. O e-mail é enviado pelo <strong>Supabase</strong>, o sistema de contas do ON BETS.
+          </div>
+          <ol className="list-decimal space-y-1 pl-5 text-muted">
+            <li>Abra o seu e-mail e procure a mensagem do Supabase.</li>
+            <li>Clique no link de confirmação.</li>
+            <li>Volte aqui e entre com seu e-mail ou nome de usuário.</li>
+          </ol>
+          <p className="text-muted">Não encontrou? Confira a caixa de spam e a aba Promoções.</p>
           <Button as={Link} to="/entrar" variant="secondary" className="w-full">
             Ir para o login
           </Button>
