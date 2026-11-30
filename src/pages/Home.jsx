@@ -13,6 +13,7 @@ import OddButton from '../components/OddButton'
 import PredictionCard from '../components/PredictionCard'
 import RankingCard from '../components/RankingCard'
 import TeamAvatar from '../components/TeamAvatar'
+import CompetitionLogo from '../components/CompetitionLogo'
 import MatchMarketsModal from '../components/MatchMarketsModal'
 import Coins from '../components/Coins'
 import { EmptyState, ErrorState, SkeletonRows } from '../components/ui/StateViews'
@@ -307,6 +308,7 @@ function FeaturedEvent({ event, onOpenMatch }) {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 font-display text-xs font-bold uppercase tracking-wide text-on-gold">
           <Flame className="h-3.5 w-3.5" aria-hidden="true" /> Em destaque
         </span>
+        <CompetitionLogo competition={event.competition} className="h-7 w-7" />
         <span className="text-sm text-muted">
           {event.competition?.name ?? CATEGORY_LABEL[event.category]}
           {m?.stage ? `, ${m.stage}` : ''}
@@ -389,6 +391,7 @@ function MatchEventRow({ event, onOpenMatch }) {
         className="min-w-0 space-y-1.5 text-left hover:text-gold-bright"
       >
         <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
+          <CompetitionLogo competition={event.competition} />
           <span className="truncate">{event.competition?.name ?? CATEGORY_LABEL[event.category]}</span>
           {closingSoon(event) ? <SoonBadge /> : <span className="text-faint">{formatClosesIn(event.closes_at)}</span>}
         </span>
@@ -486,9 +489,12 @@ function UpcomingCard({ match: m, event, onOpenMatch }) {
         aria-label={`${m.home?.name} x ${m.away?.name}: ver apostas`}
         className="block h-full w-full rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:border-gold"
       >
-        <span className="block truncate text-xs text-muted">
-          {m.competition?.name}
-          {m.stage ? `, ${m.stage}` : ''}
+        <span className="flex items-center gap-2 text-xs text-muted">
+          <CompetitionLogo competition={m.competition} className="h-6 w-6" />
+          <span className="truncate">
+            {m.competition?.name}
+            {m.stage ? `, ${m.stage}` : ''}
+          </span>
         </span>
         <span className="mt-3 flex items-center justify-between gap-2">
           <TeamAvatar team={m.home} />
@@ -532,7 +538,10 @@ function ResultCard({ match: m, onOpenMatch }) {
         className="block w-full rounded-xl border border-line bg-surface px-4 py-3 text-left transition-colors hover:border-gold"
       >
         <span className="mb-2 flex items-center justify-between gap-2 text-[11px] uppercase tracking-wide text-muted">
-          <span className="truncate">{m.competition?.name}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <CompetitionLogo competition={m.competition} />
+            <span className="truncate">{m.competition?.name}</span>
+          </span>
           <span className="shrink-0 font-semibold text-faint">Encerrado</span>
         </span>
         {[
