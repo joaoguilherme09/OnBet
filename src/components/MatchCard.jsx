@@ -1,3 +1,4 @@
+import CompetitionLogo from './CompetitionLogo'
 import TeamBadge from './TeamBadge'
 import { formatDay, formatTime, hasPenalties } from '../utils/format'
 
@@ -14,6 +15,8 @@ export default function MatchCard({ match }) {
       </div>
 
       <div className="w-20 shrink-0 text-center">
+        {/* no celular a coluna da competição some: a logo fica sobre o horário/placar */}
+        <CompetitionLogo competition={match.competition} className="mx-auto mb-1 h-6 w-6 md:hidden" />
         {finished ? (
           <>
             <span className="num text-lg font-semibold">
@@ -42,9 +45,12 @@ export default function MatchCard({ match }) {
         <span className="truncate font-medium">{match.away?.name}</span>
       </div>
 
-      <span className="hidden w-40 shrink-0 truncate text-right text-xs text-muted md:block">
-        {match.competition?.name}
-        {match.stage ? `, ${match.stage}` : ''}
+      <span className="hidden w-40 shrink-0 items-center justify-end gap-2 text-xs text-muted md:flex">
+        <CompetitionLogo competition={match.competition} className="h-7 w-7" />
+        <span className="truncate">
+          {match.competition?.name}
+          {match.stage ? `, ${match.stage}` : ''}
+        </span>
       </span>
     </article>
   )

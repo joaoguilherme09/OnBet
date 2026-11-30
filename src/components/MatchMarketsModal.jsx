@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Flame, Timer, UsersRound } from 'lucide-react'
 import Modal from './ui/Modal'
+import CompetitionLogo from './CompetitionLogo'
 import OddButton from './OddButton'
 import StatusBadge from './StatusBadge'
 import TeamAvatar from './TeamAvatar'
@@ -37,17 +38,10 @@ export default function MatchMarketsModal({ match, onClose }) {
               <p className="font-display text-3xl font-bold text-gold-bright">VS</p>
             )}
             {match.competition?.name && (
-              <p className="mt-1 flex max-w-48 items-center justify-center gap-1.5 text-xs text-muted">
-                {match.competition.logo_url && (
-                  <img
-                    src={match.competition.logo_url}
-                    alt=""
-                    className="h-4 w-4 shrink-0 object-contain"
-                    onError={(e) => { e.currentTarget.style.display = 'none' }}
-                  />
-                )}
-                <span className="truncate">{match.competition.name}</span>
-              </p>
+              <div className="mt-2 flex max-w-48 flex-col items-center gap-1">
+                <CompetitionLogo competition={match.competition} className="h-12 w-12 sm:h-16 sm:w-16" />
+                <p className="max-w-full truncate text-xs text-muted">{match.competition.name}</p>
+              </div>
             )}
           </div>
           <TeamSide team={match.away} />
