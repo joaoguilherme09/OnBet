@@ -46,7 +46,7 @@ export default function MatchCard({ match }) {
       </div>
 
       <span className="hidden w-40 shrink-0 items-center justify-end gap-2 text-xs text-muted md:flex">
-        <CompetitionLogo competition={match.competition} className="h-7 w-7" />
+        <CompetitionLogo competition={match.competition} className="h-10 w-10" />
         <span className="truncate">
           {match.competition?.name}
           {match.stage ? `, ${match.stage}` : ''}
