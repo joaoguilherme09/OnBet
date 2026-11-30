@@ -391,7 +391,7 @@ function MatchEventRow({ event, onOpenMatch }) {
         className="min-w-0 space-y-1.5 text-left hover:text-gold-bright"
       >
         <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
-          <CompetitionLogo competition={event.competition} />
+          <CompetitionLogo competition={event.competition} className="h-8 w-8" />
           <span className="truncate">{event.competition?.name ?? CATEGORY_LABEL[event.category]}</span>
           {closingSoon(event) ? <SoonBadge /> : <span className="text-faint">{formatClosesIn(event.closes_at)}</span>}
         </span>
