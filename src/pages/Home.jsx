@@ -539,7 +539,7 @@ function ResultCard({ match: m, onOpenMatch }) {
       >
         <span className="mb-2 flex items-center justify-between gap-2 text-[11px] uppercase tracking-wide text-muted">
           <span className="flex min-w-0 items-center gap-2">
-            <CompetitionLogo competition={m.competition} />
+            <CompetitionLogo competition={m.competition} className="h-8 w-8" />
             <span className="truncate">{m.competition?.name}</span>
           </span>
           <span className="shrink-0 font-semibold text-faint">Encerrado</span>
