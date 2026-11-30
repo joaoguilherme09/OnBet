@@ -16,7 +16,7 @@ export default function MatchCard({ match }) {
 
       <div className="w-20 shrink-0 text-center">
         {/* no celular a coluna da competição some: a logo fica sobre o horário/placar */}
-        <CompetitionLogo competition={match.competition} className="mx-auto mb-1 h-6 w-6 md:hidden" />
+        <CompetitionLogo competition={match.competition} className="mx-auto mb-1 h-9 w-9 md:hidden" />
         {finished ? (
           <>
             <span className="num text-lg font-semibold">
@@ -46,7 +46,7 @@ export default function MatchCard({ match }) {
       </div>
 
       <span className="hidden w-40 shrink-0 items-center justify-end gap-2 text-xs text-muted md:flex">
-        <CompetitionLogo competition={match.competition} className="h-7 w-7" />
+        <CompetitionLogo competition={match.competition} className="h-10 w-10" />
         <span className="truncate">
           {match.competition?.name}
           {match.stage ? `, ${match.stage}` : ''}
