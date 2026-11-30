@@ -490,7 +490,7 @@ function UpcomingCard({ match: m, event, onOpenMatch }) {
         className="block h-full w-full rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:border-gold"
       >
         <span className="flex items-center gap-2 text-xs text-muted">
-          <CompetitionLogo competition={m.competition} className="h-6 w-6" />
+          <CompetitionLogo competition={m.competition} className="h-9 w-9" />
           <span className="truncate">
             {m.competition?.name}
             {m.stage ? `, ${m.stage}` : ''}
