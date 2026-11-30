@@ -16,7 +16,7 @@ export default function MatchCard({ match }) {
 
       <div className="w-20 shrink-0 text-center">
         {/* no celular a coluna da competição some: a logo fica sobre o horário/placar */}
-        <CompetitionLogo competition={match.competition} className="mx-auto mb-1 h-6 w-6 md:hidden" />
+        <CompetitionLogo competition={match.competition} className="mx-auto mb-1 h-9 w-9 md:hidden" />
         {finished ? (
           <>
             <span className="num text-lg font-semibold">
