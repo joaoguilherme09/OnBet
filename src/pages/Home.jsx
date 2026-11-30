@@ -308,7 +308,7 @@ function FeaturedEvent({ event, onOpenMatch }) {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 font-display text-xs font-bold uppercase tracking-wide text-on-gold">
           <Flame className="h-3.5 w-3.5" aria-hidden="true" /> Em destaque
         </span>
-        <CompetitionLogo competition={event.competition} className="h-7 w-7" />
+        <CompetitionLogo competition={event.competition} className="h-10 w-10" />
         <span className="text-sm text-muted">
           {event.competition?.name ?? CATEGORY_LABEL[event.category]}
           {m?.stage ? `, ${m.stage}` : ''}
