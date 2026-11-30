@@ -3,7 +3,7 @@ import { newIdempotencyKey, requireSupabase, unwrap } from './supabase'
 export const EVENT_FIELDS = `
   id, title, description, rules, category, status, opens_at, closes_at,
   winning_option_id, winning_option_ids, settled_at, void_reason, competition_id, match_id,
-  competition:competitions ( id, name ),
+  competition:competitions ( id, name, logo_url ),
   match:matches (
     id, scheduled_at, status, home_score, away_score, home_penalties, away_penalties, stage,
     home:teams!matches_home_team_id_fkey ( id, name, short_name, logo_url ),
