@@ -216,6 +216,11 @@
     line-height: 1;
     letter-spacing: 0.01em;
     white-space: nowrap;
+    /* painel escuro fixo: o número se destaca igual em todos os temas */
+    padding: 0.3rem 0.7rem;
+    border-radius: 8px;
+    background: #0b1410;
+    color: #ffe48a;
   }
   .cashout-unit {
     font-size: 0.55em;
