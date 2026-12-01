@@ -221,9 +221,15 @@
     border-radius: 8px;
     background: #0b1410;
     color: #ffe48a;
+    text-shadow: 0 0 12px rgb(255 228 138 / 0.55);
+    animation: cashout-value-pop 1.8s ease-in-out infinite;
   }
   .cashout-unit {
     font-size: 0.55em;
+  }
+  @keyframes cashout-value-pop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
   }
   @keyframes cashout-pulse {
     0% { box-shadow: 0 0 0 0 rgb(95 191 134 / 0.55); }
