@@ -28,6 +28,7 @@
   --color-win: #5fbf86;
   --color-loss: #e0675c;
   --color-void: #8c93a3;
+  --color-cashout: #5aa9ff;    /* aposta encerrada por cashout */
 
   --color-on-gold: #141518;    /* texto sobre fundo dourado */
   --color-on-win: #08170f;     /* texto sobre os botões verdes (entrar/registrar) */
@@ -74,6 +75,7 @@
   --color-win: #2f9a5c;
   --color-loss: #c9473b;
   --color-void: #6f7686;
+  --color-cashout: #1d6fd1;
 
   --color-on-gold: #1c1a16;
 }
@@ -107,6 +109,7 @@
   --color-win: #2ef2a6;
   --color-loss: #ff5a5a;
   --color-void: #8a93c4;
+  --color-cashout: #4d9dff;
 
   --color-on-gold: #05071a;
 
@@ -266,6 +269,7 @@ html[data-theme='efootball'] .brand-bar .brand-name {
   --color-win: #0b7a3d;
   --color-loss: #d0271d;
   --color-void: #6f7686;
+  --color-cashout: #1d6fd1;
 
   --color-on-gold: #1a1205;    /* texto sobre o laranja */
   --color-on-win: #ffffff;     /* o verde aqui é escuro: texto branco */
