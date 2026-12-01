@@ -4,6 +4,15 @@ import { formatCoins } from '../utils/format'
 import { useToast } from '../context/ToastContext'
 import { useWallet } from '../context/WalletContext'
 
+/** Valor em destaque: número grande e "ON" menor ao lado. */
+function CashoutValue({ value }) {
+  return (
+    <span className="cashout-value num">
+      {formatCoins(value)} <span className="cashout-unit">ON</span>
+    </span>
+  )
+}
+
 /**
  * Botão de cashout (chamativo). Primeiro clique mostra o valor e pede confirmação,
  * o segundo encerra a aposta. onCashout chama o banco e devolve a aposta atualizada.
@@ -52,11 +61,11 @@ export default function CashoutButton({ value, onCashout, onDone }) {
           'Fazendo cashout…'
         ) : armed ? (
           <>
-            Confirmar cashout de <span className="num">{formatCoins(value)} ON</span>
+            Confirmar cashout de <CashoutValue value={value} />
           </>
         ) : (
           <>
-            Cashout <span className="num">{formatCoins(value)} ON</span>
+            Cashout <CashoutValue value={value} />
           </>
         )}
       </span>

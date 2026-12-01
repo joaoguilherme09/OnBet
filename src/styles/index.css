@@ -210,6 +210,16 @@
     background-image: linear-gradient(100deg, var(--color-gold-deep), var(--color-gold), var(--color-gold-bright));
     color: var(--color-on-gold);
   }
+  .cashout-value {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .cashout-unit {
+    font-size: 0.55em;
+  }
   @keyframes cashout-pulse {
     0% { box-shadow: 0 0 0 0 rgb(95 191 134 / 0.55); }
     70% { box-shadow: 0 0 0 12px rgb(95 191 134 / 0); }
