@@ -210,6 +210,27 @@
     background-image: linear-gradient(100deg, var(--color-gold-deep), var(--color-gold), var(--color-gold-bright));
     color: var(--color-on-gold);
   }
+  .cashout-value {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    /* painel escuro fixo: o número se destaca igual em todos os temas */
+    padding: 0.3rem 0.7rem;
+    border-radius: 8px;
+    background: #0b1410;
+    color: #ffe48a;
+    text-shadow: 0 0 12px rgb(255 228 138 / 0.55);
+    animation: cashout-value-pop 1.8s ease-in-out infinite;
+  }
+  .cashout-unit {
+    font-size: 0.55em;
+  }
+  @keyframes cashout-value-pop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
   @keyframes cashout-pulse {
     0% { box-shadow: 0 0 0 0 rgb(95 191 134 / 0.55); }
     70% { box-shadow: 0 0 0 12px rgb(95 191 134 / 0); }
