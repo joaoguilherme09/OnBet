@@ -26,7 +26,7 @@ const RESULT = {
   won: { label: 'Acertou', icon: CheckCircle2, tone: 'border-win/40 text-win' },
   lost: { label: 'Errou', icon: XCircle, tone: 'border-loss/40 text-loss' },
   void: { label: 'Anulado', icon: MinusCircle, tone: 'border-void/40 text-void' },
-  cashout: { label: 'Cashout', icon: Banknote, tone: 'border-win/40 text-win' },
+  cashout: { label: 'Cashout', icon: Banknote, tone: 'border-cashout/40 text-cashout' },
 }
 
 const FILTERS = [
@@ -162,7 +162,7 @@ const CARD_TONE = {
   lost: 'border-l-4 border-l-loss',
   void: 'border-l-4 border-l-void',
   pending: 'border-l-4 border-l-gold',
-  cashout: 'border-l-4 border-l-win',
+  cashout: 'border-l-4 border-l-cashout',
 }
 
 /** Categoria, horário, times com placar e o nome do evento. */
@@ -238,7 +238,7 @@ function BetNumbers({ stake, odds, oddsLabel = 'Odd', status, payout, potential 
           ) : status === 'lost' ? (
             <span className="text-loss">sem retorno</span>
           ) : (
-            <Coins value={payout} className="text-win" />
+            <Coins value={payout} className={status === 'cashout' ? 'text-cashout' : 'text-win'} />
           )}
         </dd>
       </div>
